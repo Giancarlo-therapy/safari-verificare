@@ -72,10 +72,11 @@ try:
                 m['raf600ms'] = driver.execute_async_script(RAF)
                 m.update({"pagina": pid, "latime_cerut": w})
                 driver.save_screenshot(f"{OUT}/{pid}-{w}.png")
-                subprocess.run(['screencapture', '-x', f"{OUT}/{pid}-{w}-ecran.png"], check=False)
+                if not QS:  # captura de ecran intreg poate arata adresa cu token
+                    subprocess.run(['screencapture', '-x', f"{OUT}/{pid}-{w}-ecran.png"], check=False)
                 rezultate.append(m)
         except Exception as e:
-            rezultate.append({"pagina": pid, "eroare": str(e)[:200]})
+            rezultate.append({"pagina": pid, "eroare": (str(e).replace(QS, "***") if QS else str(e))[:200]})
 finally:
     driver.quit()
 

@@ -41,7 +41,7 @@ for (const [id, url] of pagini) {
       rezultate.push({ pagina: id, latime: w, ...m })
     }
   } catch (e) {
-    rezultate.push({ pagina: id, eroare: String(e).slice(0, 200) })
+    rezultate.push({ pagina: id, eroare: (QS ? String(e).split(QS).join('***') : String(e)).slice(0, 200) })
   }
   await ctx.close()
 }
