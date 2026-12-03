@@ -1,0 +1,53 @@
+name: Safari pe macOS
+
+# Ruleaza doar la cerere (butonul "Run workflow" sau `gh workflow run`).
+on:
+  workflow_dispatch:
+
+jobs:
+  webkit-playwright:
+    name: WebKit (Playwright) pe macOS
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm init -y >/dev/null && npm install playwright
+      - run: npx playwright install webkit
+      - run: node scripts/webkit-macos.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: webkit-macos
+          path: iesire/webkit
+
+  safari-real:
+    name: Safari real (safaridriver)
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo safaridriver --enable
+      - run: sw_vers && /usr/bin/safaridriver --version || true
+      - run: python3 -m pip install --break-system-packages selenium || python3 -m pip install selenium
+      - run: python3 scripts/safari-real.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: safari-real
+          path: iesire/safari
+
+  ios-simulator:
+    name: Safari iOS (simulator iPhone si iPad)
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/ios-simulator.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-simulator
+          path: iesire/ios
