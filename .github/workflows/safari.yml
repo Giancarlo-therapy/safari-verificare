@@ -7,6 +7,12 @@ on:
       ce:
         description: "Ce sa ruleze: toate, webkit, safari sau ios"
         default: toate
+      baza:
+        description: "Adresa de baza in loc de site-ul live (gol = site-ul live)"
+        default: ""
+
+env:
+  BAZA: ${{ inputs.baza }}
 
 jobs:
   webkit-playwright:

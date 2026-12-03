@@ -3,7 +3,9 @@
 import { webkit } from 'playwright'
 import fs from 'node:fs'
 
-const { pagini } = JSON.parse(fs.readFileSync('pagini.json', 'utf8'))
+const BAZA = (process.env.BAZA || '').replace(/\/$/, '')
+const { pagini: paginiOriginale } = JSON.parse(fs.readFileSync('pagini.json', 'utf8'))
+const pagini = paginiOriginale.map(([id, u]) => [id, BAZA ? u.replace('https://www.giancarlocristea.com', BAZA) : u])
 const LATIMI = [[390, 844], [768, 1024], [1440, 900], [1920, 1080], [2048, 1152], [2560, 1440]]
 const OUT = 'iesire/webkit'
 fs.mkdirSync(OUT, { recursive: true })
