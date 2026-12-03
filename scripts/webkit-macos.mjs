@@ -13,7 +13,7 @@ const rezultate = []
 for (const [id, url] of pagini) {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } })
   await ctx.addInitScript(() => {
-    try { localStorage.setItem('cookie-consent', JSON.stringify({ analytics: false, decidedAt: Date.now(), version: 1 })) } catch {}
+    try { localStorage.setItem('cc_consent', JSON.stringify({ necessary: true, analytics: false, debugging: false, ts: Date.now(), version: 1 })) } catch {}
   })
   const page = await ctx.newPage()
   try {

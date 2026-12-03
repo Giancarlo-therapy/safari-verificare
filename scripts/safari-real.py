@@ -29,7 +29,8 @@ return {
   focus: document.hasFocus(),
   bodyOpacity: getComputedStyle(document.body).opacity,
   ascunse: Array.from(document.querySelectorAll('main *, header *')).filter(e => parseFloat(getComputedStyle(e).opacity) < 0.05).length,
-  total: document.querySelectorAll('main *, header *').length
+  total: document.querySelectorAll('main *, header *').length,
+  culpabili: Array.from(document.querySelectorAll('body *')).map(e => ({e: e, r: e.getBoundingClientRect()})).filter(x => x.r.right > innerWidth + 2 && x.r.width > 0).sort((a, b) => b.r.right - a.r.right).slice(0, 8).map(x => ({tag: x.e.tagName, id: x.e.id, cls: String(x.e.className).slice(0, 90), right: Math.round(x.r.right), width: Math.round(x.r.width), pos: getComputedStyle(x.e).position, parentOvx: x.e.parentElement ? getComputedStyle(x.e.parentElement).overflowX : ''}))
 };
 """
 
@@ -52,7 +53,7 @@ try:
         try:
             driver.get(url)
             driver.execute_script(
-                "try{localStorage.setItem('cookie-consent', JSON.stringify({analytics:false,decidedAt:Date.now(),version:1}))}catch(e){}"
+                "try{localStorage.setItem('cc_consent', JSON.stringify({necessary:true,analytics:false,debugging:false,ts:Date.now(),version:1}))}catch(e){}"
             )
             driver.get(url)
             activeaza()
@@ -68,6 +69,7 @@ try:
                 m['raf600ms'] = driver.execute_async_script(RAF)
                 m.update({"pagina": pid, "latime_cerut": w})
                 driver.save_screenshot(f"{OUT}/{pid}-{w}.png")
+                subprocess.run(['screencapture', '-x', f"{OUT}/{pid}-{w}-ecran.png"], check=False)
                 rezultate.append(m)
         except Exception as e:
             rezultate.append({"pagina": pid, "eroare": str(e)[:200]})
