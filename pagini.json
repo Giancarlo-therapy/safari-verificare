@@ -1,10 +1,78 @@
 {
   "pagini": [
-    ["ro-acasa", "https://www.giancarlocristea.com/ro"],
-    ["ro-abordare", "https://www.giancarlocristea.com/ro/abordare"],
-    ["ro-preturi", "https://www.giancarlocristea.com/ro/preturi"],
-    ["en-home", "https://www.giancarlocristea.com/"],
-    ["en-approach", "https://www.giancarlocristea.com/approach"],
-    ["en-pricing", "https://www.giancarlocristea.com/pricing"]
+    [
+      "ro-acasa",
+      "https://www.giancarlocristea.com/ro"
+    ],
+    [
+      "ro-abordare",
+      "https://www.giancarlocristea.com/ro/abordare"
+    ],
+    [
+      "ro-preturi",
+      "https://www.giancarlocristea.com/ro/preturi"
+    ],
+    [
+      "en-home",
+      "https://www.giancarlocristea.com/"
+    ],
+    [
+      "en-approach",
+      "https://www.giancarlocristea.com/approach"
+    ],
+    [
+      "en-pricing",
+      "https://www.giancarlocristea.com/pricing"
+    ]
+  ],
+  "portal": [
+    [
+      "portal-ro-acasa",
+      "https://www.giancarlocristea.com/ro/portal-terapeutic"
+    ],
+    [
+      "portal-ro-catalog",
+      "https://www.giancarlocristea.com/ro/portal-terapeutic/catalog"
+    ],
+    [
+      "portal-ro-chestionare",
+      "https://www.giancarlocristea.com/ro/portal-terapeutic/chestionare"
+    ],
+    [
+      "portal-ro-istoric",
+      "https://www.giancarlocristea.com/ro/portal-terapeutic/istoric"
+    ],
+    [
+      "portal-ro-obiective",
+      "https://www.giancarlocristea.com/ro/portal-terapeutic/obiective"
+    ],
+    [
+      "portal-ro-results",
+      "https://www.giancarlocristea.com/ro/portal-terapeutic/results"
+    ],
+    [
+      "portal-ro-resurse",
+      "https://www.giancarlocristea.com/ro/portal-terapeutic/resurse"
+    ],
+    [
+      "portal-ro-settings",
+      "https://www.giancarlocristea.com/ro/portal-terapeutic/settings"
+    ],
+    [
+      "portal-ro-teme",
+      "https://www.giancarlocristea.com/ro/portal-terapeutic/teme"
+    ],
+    [
+      "portal-en-home",
+      "https://www.giancarlocristea.com/therapy-portal"
+    ],
+    [
+      "portal-en-questionnaires",
+      "https://www.giancarlocristea.com/therapy-portal/questionnaires"
+    ],
+    [
+      "portal-en-history",
+      "https://www.giancarlocristea.com/therapy-portal/history"
+    ]
   ]
 }

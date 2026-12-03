@@ -4,9 +4,14 @@ import { webkit } from 'playwright'
 import fs from 'node:fs'
 
 const BAZA = (process.env.BAZA || '').replace(/\/$/, '')
-const { pagini: paginiOriginale } = JSON.parse(fs.readFileSync('pagini.json', 'utf8'))
+const date = JSON.parse(fs.readFileSync('pagini.json', 'utf8'))
+const paginiOriginale = date.pagini
+const SESIUNE = process.env.SESIUNE_CLIENT || ''
+const portal = (!BAZA && SESIUNE) ? date.portal || [] : []
 const QS = process.env.BAZA_QS || ''
 const pagini = paginiOriginale.map(([id, u]) => [id, (BAZA ? u.replace('https://www.giancarlocristea.com', BAZA) : u) + (BAZA && QS ? (u.includes('?') ? '&' : '?') + QS : '')])
+const idPortal = new Set(portal.map((p) => p[0]))
+pagini.push(...portal)
 const LATIMI = [[390, 844], [768, 1024], [1440, 900], [1920, 1080], [2048, 1152], [2560, 1440]]
 const OUT = 'iesire/webkit'
 fs.mkdirSync(OUT, { recursive: true })
@@ -18,6 +23,7 @@ for (const [id, url] of pagini) {
   await ctx.addInitScript(() => {
     try { localStorage.setItem('cc_consent', JSON.stringify({ necessary: true, analytics: false, debugging: false, ts: Date.now(), version: 1 })) } catch {}
   })
+  if (idPortal.has(id)) await ctx.addCookies([{ name: '__session', value: SESIUNE, domain: 'www.giancarlocristea.com', path: '/', secure: true, httpOnly: false }])
   const page = await ctx.newPage()
   try {
     await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 90000 })
@@ -35,10 +41,11 @@ for (const [id, url] of pagini) {
           textPx: t ? parseFloat(getComputedStyle(t).fontSize) : null,
           textLatime: t ? Math.round(t.getBoundingClientRect().width) : null,
           cqi: CSS.supports('width', '1cqi'),
+          cale: location.pathname,
         }
       })
       await page.screenshot({ path: `${OUT}/${id}-${w}.jpg`, type: 'jpeg', quality: 70 })
-      rezultate.push({ pagina: id, latime: w, ...m })
+      rezultate.push({ pagina: id, latime: w, ...m, ...(idPortal.has(id) && !m.cale.includes('portal') ? { sesiuneExpirata: true } : {}) })
     }
   } catch (e) {
     rezultate.push({ pagina: id, eroare: (QS ? String(e).split(QS).join('***') : String(e)).slice(0, 200) })
@@ -57,6 +64,7 @@ console.log(sumar)
 if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, sumar + '\n')
 
 // Verdict: iese > 2 px = problema; fara nicio masuratoare valida = problema.
+if (rezultate.some((r) => r.sesiuneExpirata)) { console.log('VERDICT: SESIUNEA DE TEST A ZONEI DE CLIENTI A EXPIRAT (reimprospateaz-o: mint_sesiune_client_mac.mjs)'); process.exit(1) }
 const valide = rezultate.filter((r) => typeof r.iese === 'number')
 const probleme = valide.filter((r) => r.iese > 2)
 if (!valide.length) { console.log('VERDICT: NICIO MASURATOARE VALIDA'); process.exit(1) }

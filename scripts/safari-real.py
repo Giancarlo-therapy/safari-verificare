@@ -10,6 +10,9 @@ from selenium import webdriver
 
 BAZA = os.environ.get("BAZA", "").rstrip("/")
 QS = os.environ.get("BAZA_QS", "")
+SESIUNE = os.environ.get("SESIUNE_CLIENT", "")
+_date = json.load(open("pagini.json", encoding="utf-8"))
+PORTAL = [] if (BAZA or not SESIUNE) else [[i, u] for i, u in _date.get("portal", [])]
 pagini = [[i, (u.replace("https://www.giancarlocristea.com", BAZA) if BAZA else u) + (("&" if "?" in u else "?") + QS if BAZA and QS else "")] for i, u in json.load(open("pagini.json", encoding="utf-8"))["pagini"]]
 LATIMI = [1280, 1440, 1700, 1900, 2560]
 OUT = "iesire/safari"
@@ -28,6 +31,7 @@ return {
   textLatime: t ? Math.round(t.getBoundingClientRect().width) : null,
   cqi: CSS.supports('width', '1cqi'),
   agent: navigator.userAgent,
+  cale: location.pathname,
   vis: document.visibilityState,
   focus: document.hasFocus(),
   bodyOpacity: getComputedStyle(document.body).opacity,
@@ -53,8 +57,11 @@ driver.set_script_timeout(10)
 activeaza()
 rezultate = []
 try:
-    for pid, url in pagini:
+    for pid, url in pagini + PORTAL:
         try:
+            if PORTAL and url == PORTAL[0][1] and pid == PORTAL[0][0]:
+                driver.get("https://www.giancarlocristea.com/robots.txt")
+                driver.add_cookie({"name": "__session", "value": SESIUNE, "path": "/"})
             driver.get(url)
             driver.execute_script(
                 "try{localStorage.setItem('cc_consent', JSON.stringify({necessary:true,analytics:false,debugging:false,ts:Date.now(),version:1}))}catch(e){}"
@@ -72,6 +79,8 @@ try:
                 m = driver.execute_script(MASOARA)
                 m['raf600ms'] = driver.execute_async_script(RAF)
                 m.update({"pagina": pid, "latime_cerut": w})
+                if any(pid == i for i, _ in PORTAL) and "portal" not in m.get("cale", ""):
+                    m["sesiune_expirata"] = True
                 driver.save_screenshot(f"{OUT}/{pid}-{w}.png")
                 if not QS:  # captura de ecran intreg poate arata adresa cu token
                     subprocess.run(['screencapture', '-x', f"{OUT}/{pid}-{w}-ecran.png"], check=False)
@@ -105,6 +114,9 @@ if os.environ.get("GITHUB_STEP_SUMMARY"):
 
 # Verdict: iese > 2 px pe orice pagina = problema (valorile negative sunt marginea barei de derulare).
 # Fara nicio masuratoare valida = problema (Safari nu a pornit sau paginile nu s-au incarcat).
+if any(r.get("sesiune_expirata") for r in rezultate):
+    print("VERDICT: SESIUNEA DE TEST A ZONEI DE CLIENTI A EXPIRAT (reimprospateaz-o: mint_sesiune_client_mac.mjs)")
+    sys.exit(1)
 valide = [r for r in rezultate if "iese" in r]
 probleme = [r for r in valide if r["iese"] > 2]
 if not valide:

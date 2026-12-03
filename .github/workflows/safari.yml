@@ -23,6 +23,7 @@ on:
 env:
   BAZA: ${{ inputs.baza }}
   BAZA_QS: ${{ secrets.BAZA_QS }}
+  SESIUNE_CLIENT: ${{ secrets.SESIUNE_CLIENT }}
 
 jobs:
   webkit-playwright:
