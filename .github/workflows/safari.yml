@@ -3,10 +3,15 @@ name: Safari pe macOS
 # Ruleaza doar la cerere (butonul "Run workflow" sau `gh workflow run`).
 on:
   workflow_dispatch:
+    inputs:
+      ce:
+        description: "Ce sa ruleze: toate, webkit, safari sau ios"
+        default: toate
 
 jobs:
   webkit-playwright:
     name: WebKit (Playwright) pe macOS
+    if: inputs.ce == 'toate' || inputs.ce == 'webkit'
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
@@ -25,6 +30,7 @@ jobs:
 
   safari-real:
     name: Safari real (safaridriver)
+    if: inputs.ce == 'toate' || inputs.ce == 'safari'
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
@@ -41,6 +47,7 @@ jobs:
 
   ios-simulator:
     name: Safari iOS (simulator iPhone si iPad)
+    if: inputs.ce == 'toate' || inputs.ce == 'ios'
     runs-on: macos-latest
     timeout-minutes: 40
     steps:

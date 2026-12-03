@@ -2,6 +2,7 @@
 Fereastra e limitata de ecranul virtual al masinii; se noteaza latimea reala obtinuta."""
 import json
 import os
+import subprocess
 import time
 
 from selenium import webdriver
@@ -23,11 +24,28 @@ return {
   textPx: t ? parseFloat(getComputedStyle(t).fontSize) : null,
   textLatime: t ? Math.round(t.getBoundingClientRect().width) : null,
   cqi: CSS.supports('width', '1cqi'),
-  agent: navigator.userAgent
+  agent: navigator.userAgent,
+  vis: document.visibilityState,
+  focus: document.hasFocus(),
+  bodyOpacity: getComputedStyle(document.body).opacity,
+  ascunse: Array.from(document.querySelectorAll('main *, header *')).filter(e => parseFloat(getComputedStyle(e).opacity) < 0.05).length,
+  total: document.querySelectorAll('main *, header *').length
 };
 """
 
+def activeaza():
+    subprocess.run(['osascript', '-e', 'tell application "Safari" to activate'], check=False)
+
+RAF = """
+const done = arguments[arguments.length - 1];
+let n = 0; const t = performance.now();
+function f(){ n++; if (performance.now() - t < 600) requestAnimationFrame(f); else done(n); }
+requestAnimationFrame(f);
+"""
+
 driver = webdriver.Safari()
+driver.set_script_timeout(10)
+activeaza()
 rezultate = []
 try:
     for pid, url in pagini:
@@ -37,7 +55,8 @@ try:
                 "try{localStorage.setItem('cookie-consent', JSON.stringify({analytics:false,decidedAt:Date.now(),version:1}))}catch(e){}"
             )
             driver.get(url)
-            time.sleep(5)
+            activeaza()
+            time.sleep(8)
             for w in LATIMI:
                 try:
                     driver.set_window_rect(0, 0, w, 1000)
@@ -46,6 +65,7 @@ try:
                     continue
                 time.sleep(1.2)
                 m = driver.execute_script(MASOARA)
+                m['raf600ms'] = driver.execute_async_script(RAF)
                 m.update({"pagina": pid, "latime_cerut": w})
                 driver.save_screenshot(f"{OUT}/{pid}-{w}.png")
                 rezultate.append(m)
@@ -59,15 +79,15 @@ json.dump(rezultate, open(f"{OUT}/rezultate.json", "w", encoding="utf-8"), inden
 linii = [
     "## Safari real pe macOS (safaridriver)",
     "",
-    "| Pagina | Cerut | Obtinut | zoom | iese | text px | ecran |",
-    "|---|---|---|---|---|---|---|",
+    "| Pagina | Cerut | Obtinut | zoom | iese | text px | ecran | vis | rAF | ascunse/total |",
+    "|---|---|---|---|---|---|---|---|---|---|",
 ]
 for r in rezultate:
     if "eroare" in r or "eroare_fereastra" in r:
         linii.append(f"| {r['pagina']} | {r.get('latime_cerut', '')} | EROARE | {r.get('eroare') or r.get('eroare_fereastra')} | | | |")
     else:
         linii.append(
-            f"| {r['pagina']} | {r['latime_cerut']} | {r['innerWidth']} | {r['zoom']} | {r['iese']} | {r['textPx']} | {r['ecran']} |"
+            f"| {r['pagina']} | {r['latime_cerut']} | {r['innerWidth']} | {r['zoom']} | {r['iese']} | {r['textPx']} | {r['ecran']} | {r['vis']} | {r['raf600ms']} | {r['ascunse']}/{r['total']} |"
         )
 if rezultate and "agent" in rezultate[0]:
     linii += ["", f"Agent: `{rezultate[0]['agent']}`"]
