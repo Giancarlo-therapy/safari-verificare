@@ -8,7 +8,8 @@ import time
 from selenium import webdriver
 
 BAZA = os.environ.get("BAZA", "").rstrip("/")
-pagini = [[i, (u.replace("https://www.giancarlocristea.com", BAZA) if BAZA else u)] for i, u in json.load(open("pagini.json", encoding="utf-8"))["pagini"]]
+QS = os.environ.get("BAZA_QS", "")
+pagini = [[i, (u.replace("https://www.giancarlocristea.com", BAZA) if BAZA else u) + (("&" if "?" in u else "?") + QS if BAZA and QS else "")] for i, u in json.load(open("pagini.json", encoding="utf-8"))["pagini"]]
 LATIMI = [1280, 1440, 1700, 1900, 2560]
 OUT = "iesire/safari"
 os.makedirs(OUT, exist_ok=True)
