@@ -3,6 +3,7 @@ Fereastra e limitata de ecranul virtual al masinii; se noteaza latimea reala obt
 import json
 import os
 import subprocess
+import sys
 import time
 
 from selenium import webdriver
@@ -101,3 +102,16 @@ sumar = "\n".join(linii)
 print(sumar)
 if os.environ.get("GITHUB_STEP_SUMMARY"):
     open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8").write(sumar + "\n")
+
+# Verdict: iese > 2 px pe orice pagina = problema (valorile negative sunt marginea barei de derulare).
+# Fara nicio masuratoare valida = problema (Safari nu a pornit sau paginile nu s-au incarcat).
+valide = [r for r in rezultate if "iese" in r]
+probleme = [r for r in valide if r["iese"] > 2]
+if not valide:
+    print("VERDICT: NICIO MASURATOARE VALIDA")
+    sys.exit(1)
+if probleme:
+    for r in probleme:
+        print(f"VERDICT: {r['pagina']} la {r['latime_cerut']} px iese din ecran cu {r['iese']} px")
+    sys.exit(1)
+print(f"VERDICT: OK ({len(valide)} masuratori, nicio depasire)")

@@ -1,0 +1,61 @@
+name: Dupa publicare (Safari pe Mac)
+
+# Verifica la fiecare 10 minute daca site-ul live are o versiune noua (ID-ul publicarii din pagina).
+# Daca da, ruleaza testele pe macOS (WebKit + Safari real) si noteaza versiunea testata.
+# Un test care pica face rularea sa esueze: GitHub trimite email proprietarului.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+    inputs:
+      forteaza:
+        description: "Ruleaza testele chiar daca versiunea a mai fost testata"
+        type: boolean
+        default: false
+
+concurrency:
+  group: dupa-publicare
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  detecteaza:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      noua: ${{ steps.cmp.outputs.noua }}
+      id: ${{ steps.cmp.outputs.id }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: cmp
+        run: |
+          ID=$(curl -fsS --retry 3 --max-time 30 https://www.giancarlocristea.com/ro | grep -o 'dpl_[A-Za-z0-9]*' | sort -u | head -1 || true)
+          ULTIMUL=$(cat ultimul-testat.txt 2>/dev/null || true)
+          echo "live=$ID ultimul=$ULTIMUL"
+          echo "id=$ID" >> "$GITHUB_OUTPUT"
+          if [ -z "$ID" ]; then echo "noua=nu" >> "$GITHUB_OUTPUT"; echo "Nu am gasit ID-ul publicarii (site nepornit sau pagina schimbata)"; exit 1; fi
+          if [ "$ID" != "$ULTIMUL" ] || [ "${{ inputs.forteaza }}" = "true" ]; then echo "noua=da" >> "$GITHUB_OUTPUT"; else echo "noua=nu" >> "$GITHUB_OUTPUT"; fi
+
+  teste:
+    needs: detecteaza
+    if: needs.detecteaza.outputs.noua == 'da'
+    uses: ./.github/workflows/safari.yml
+    with:
+      ce: webkit-safari
+    secrets: inherit
+
+  noteaza:
+    needs: [detecteaza, teste]
+    if: needs.teste.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          echo "${{ needs.detecteaza.outputs.id }}" > ultimul-testat.txt
+          git config user.name "safari-verificare"
+          git config user.email "actions@users.noreply.github.com"
+          git add ultimul-testat.txt
+          git commit -m "Testat: ${{ needs.detecteaza.outputs.id }}" || exit 0
+          git push

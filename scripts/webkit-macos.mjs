@@ -55,3 +55,13 @@ for (const r of rezultate) {
 const sumar = linii.join('\n')
 console.log(sumar)
 if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, sumar + '\n')
+
+// Verdict: iese > 2 px = problema; fara nicio masuratoare valida = problema.
+const valide = rezultate.filter((r) => typeof r.iese === 'number')
+const probleme = valide.filter((r) => r.iese > 2)
+if (!valide.length) { console.log('VERDICT: NICIO MASURATOARE VALIDA'); process.exit(1) }
+if (probleme.length) {
+  for (const r of probleme) console.log(`VERDICT: ${r.pagina} la ${r.latime} px iese din ecran cu ${r.iese} px`)
+  process.exit(1)
+}
+console.log(`VERDICT: OK (${valide.length} masuratori, nicio depasire)`)

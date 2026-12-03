@@ -10,6 +10,15 @@ on:
       baza:
         description: "Adresa de baza in loc de site-ul live (gol = site-ul live)"
         default: ""
+  # Apelat de dupa-publicare.yml (testul automat dupa fiecare publicare)
+  workflow_call:
+    inputs:
+      ce:
+        type: string
+        default: "webkit-safari"
+      baza:
+        type: string
+        default: ""
 
 env:
   BAZA: ${{ inputs.baza }}
@@ -18,7 +27,7 @@ env:
 jobs:
   webkit-playwright:
     name: WebKit (Playwright) pe macOS
-    if: inputs.ce == 'toate' || inputs.ce == 'webkit'
+    if: inputs.ce == 'toate' || inputs.ce == 'webkit' || inputs.ce == 'webkit-safari'
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
@@ -37,7 +46,7 @@ jobs:
 
   safari-real:
     name: Safari real (safaridriver)
-    if: inputs.ce == 'toate' || inputs.ce == 'safari'
+    if: inputs.ce == 'toate' || inputs.ce == 'safari' || inputs.ce == 'webkit-safari'
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
