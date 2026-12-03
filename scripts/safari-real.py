@@ -30,6 +30,7 @@ return {
   bodyOpacity: getComputedStyle(document.body).opacity,
   ascunse: Array.from(document.querySelectorAll('main *, header *')).filter(e => parseFloat(getComputedStyle(e).opacity) < 0.05).length,
   total: document.querySelectorAll('main *, header *').length,
+  grila: (function(){ var g = document.querySelector('.blog-grid'); if (!g) return null; var cs = getComputedStyle(g); var lant = []; var e = g; while (e && e !== document.documentElement) { var r = e.getBoundingClientRect(); lant.push([e.tagName, String(e.className).slice(0, 40), Math.round(r.left), Math.round(r.width), getComputedStyle(e).overflowX, getComputedStyle(e).display]); e = e.parentElement; } return {cols: cs.gridTemplateColumns, width: cs.width, clientW: document.documentElement.clientWidth, lant: lant.slice(0, 9), copii: Array.from(g.children).map(function(c){ var r = c.getBoundingClientRect(); return Math.round(r.left) + ':' + Math.round(r.width); })}; })(),
   culpabili: Array.from(document.querySelectorAll('body *')).map(e => ({e: e, r: e.getBoundingClientRect()})).filter(x => x.r.right > innerWidth + 2 && x.r.width > 0).sort((a, b) => b.r.right - a.r.right).slice(0, 8).map(x => ({tag: x.e.tagName, id: x.e.id, cls: String(x.e.className).slice(0, 90), right: Math.round(x.r.right), width: Math.round(x.r.width), pos: getComputedStyle(x.e).position, parentOvx: x.e.parentElement ? getComputedStyle(x.e.parentElement).overflowX : ''}))
 };
 """
