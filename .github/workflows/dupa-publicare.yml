@@ -12,6 +12,10 @@ on:
         description: "Ruleaza testele chiar daca versiunea a mai fost testata"
         type: boolean
         default: false
+      proba_esec:
+        description: "Proba alertei: lasa un test sa pice cu buna stiinta, ca sa ajunga notificarea pe telefon"
+        type: boolean
+        default: false
 
 concurrency:
   group: dupa-publicare
@@ -37,21 +41,21 @@ jobs:
           echo "live=$ID ultimul=$ULTIMUL"
           echo "id=$ID" >> "$GITHUB_OUTPUT"
           if [ -z "$ID" ]; then echo "noua=nu" >> "$GITHUB_OUTPUT"; echo "Nu am gasit ID-ul publicarii (site nepornit sau pagina schimbata)"; exit 1; fi
-          if [ "$ID" != "$ULTIMUL" ] || [ "${{ inputs.forteaza }}" = "true" ]; then echo "noua=da" >> "$GITHUB_OUTPUT"; else echo "noua=nu" >> "$GITHUB_OUTPUT"; fi
+          if [ "$ID" != "$ULTIMUL" ] || [ "${{ inputs.forteaza }}" = "true" ] || [ "${{ inputs.proba_esec }}" = "true" ]; then echo "noua=da" >> "$GITHUB_OUTPUT"; else echo "noua=nu" >> "$GITHUB_OUTPUT"; fi
 
   teste:
     needs: detecteaza
     if: needs.detecteaza.outputs.noua == 'da'
     uses: ./.github/workflows/safari.yml
     with:
-      ce: webkit-safari
+      ce: ${{ inputs.proba_esec && 'proba-esec' || 'webkit-safari' }}
     secrets: inherit
 
   noteaza:
     # Noteaza versiunea ca testata si cand testele au picat: alerta vine o singura data,
     # nu la fiecare 10 minute. Reluare manuala: butonul Run workflow cu "forteaza".
     needs: [detecteaza, teste]
-    if: always() && needs.teste.result != 'skipped' && needs.teste.result != 'cancelled'
+    if: always() && needs.teste.result != 'skipped' && needs.teste.result != 'cancelled' && !inputs.proba_esec
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -69,6 +73,13 @@ jobs:
     needs: [detecteaza, teste]
     if: always() && needs.teste.result == 'failure'
     runs-on: ubuntu-latest
+    env:
+      PROBA: ${{ inputs.proba_esec && 'PROBA, nu e o problema reala: ' || '' }}
     steps:
       - run: |
-          curl -fsS --max-time 30 https://api.pushover.net/1/messages.json             --form-string "token=${{ secrets.PUSHOVER_TOKEN }}"             --form-string "user=${{ secrets.PUSHOVER_USER }}"             --form-string "priority=1"             --form-string "title=Site: test Safari picat dupa publicare"             --form-string "message=Dupa ultima publicare (${{ needs.detecteaza.outputs.id }}) o pagina iese din ecran in Safari ori testul a picat. Detalii: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          curl -fsS --max-time 30 https://api.pushover.net/1/messages.json \
+            --form-string "token=${{ secrets.PUSHOVER_TOKEN }}" \
+            --form-string "user=${{ secrets.PUSHOVER_USER }}" \
+            --form-string "priority=1" \
+            --form-string "title=${PROBA}Site: test Safari picat dupa publicare" \
+            --form-string "message=${PROBA}Dupa ultima publicare (${{ needs.detecteaza.outputs.id }}) o pagina iese din ecran in Safari ori testul a picat. Detalii: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"

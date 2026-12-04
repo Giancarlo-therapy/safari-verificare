@@ -26,6 +26,15 @@ env:
   SESIUNE_CLIENT: ${{ secrets.SESIUNE_CLIENT }}
 
 jobs:
+  proba-esec:
+    # Doar pentru a proba alerta de pe telefon: pica cu buna stiinta (ce=proba-esec, din dupa-publicare.yml).
+    name: Esec provocat (proba alertei)
+    if: inputs.ce == 'proba-esec'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: echo "Esec provocat pentru a proba alerta" && exit 1
+
   webkit-playwright:
     name: WebKit (Playwright) pe macOS, partea ${{ matrix.parte }}
     if: inputs.ce == 'toate' || inputs.ce == 'webkit' || inputs.ce == 'webkit-safari'
