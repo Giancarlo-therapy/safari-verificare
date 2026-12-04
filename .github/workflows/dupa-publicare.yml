@@ -74,7 +74,7 @@ jobs:
     if: always() && needs.teste.result == 'failure'
     runs-on: ubuntu-latest
     env:
-      PROBA: ${{ inputs.proba_esec && 'PROBA, nu e o problema reala: ' || '' }}
+      PROBA: "${{ inputs.proba_esec && 'PROBA, nu e o problema reala - ' || '' }}"
     steps:
       - run: |
           curl -fsS --max-time 30 https://api.pushover.net/1/messages.json \
