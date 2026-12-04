@@ -19,6 +19,7 @@ concurrency:
 
 permissions:
   contents: write
+  actions: read
 
 jobs:
   detecteaza:
@@ -47,8 +48,10 @@ jobs:
     secrets: inherit
 
   noteaza:
+    # Noteaza versiunea ca testata si cand testele au picat: alerta vine o singura data,
+    # nu la fiecare 10 minute. Reluare manuala: butonul Run workflow cu "forteaza".
     needs: [detecteaza, teste]
-    if: needs.teste.result == 'success'
+    if: always() && needs.teste.result != 'skipped' && needs.teste.result != 'cancelled'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -57,5 +60,15 @@ jobs:
           git config user.name "safari-verificare"
           git config user.email "actions@users.noreply.github.com"
           git add ultimul-testat.txt
-          git commit -m "Testat: ${{ needs.detecteaza.outputs.id }}" || exit 0
+          git commit -m "Testat: ${{ needs.detecteaza.outputs.id }} (${{ needs.teste.result }})" || exit 0
+          git pull --rebase -q || true
           git push
+
+  alerta:
+    # Alerta pe telefon (Pushover, aplicatia GC Alerte) cand un test pica.
+    needs: [detecteaza, teste]
+    if: always() && needs.teste.result == 'failure'
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -fsS --max-time 30 https://api.pushover.net/1/messages.json             --form-string "token=${{ secrets.PUSHOVER_TOKEN }}"             --form-string "user=${{ secrets.PUSHOVER_USER }}"             --form-string "priority=1"             --form-string "title=Site: test Safari picat dupa publicare"             --form-string "message=Dupa ultima publicare (${{ needs.detecteaza.outputs.id }}) o pagina iese din ecran in Safari ori testul a picat. Detalii: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"

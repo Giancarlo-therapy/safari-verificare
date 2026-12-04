@@ -27,12 +27,20 @@ env:
 
 jobs:
   webkit-playwright:
-    name: WebKit (Playwright) pe macOS
+    name: WebKit (Playwright) pe macOS, partea ${{ matrix.parte }}
     if: inputs.ce == 'toate' || inputs.ce == 'webkit' || inputs.ce == 'webkit-safari'
     runs-on: macos-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [0, 1, 2, 3]
+    env:
+      PARTE: ${{ matrix.parte }}
+      PARTI: 4
     steps:
       - uses: actions/checkout@v4
+      - run: python3 scripts/pagini-din-sitemap.py
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -42,16 +50,24 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: webkit-macos
-          path: iesire/webkit
+          name: webkit-macos-${{ matrix.parte }}
+          path: iesire/webkit-${{ matrix.parte }}
 
   safari-real:
-    name: Safari real (safaridriver)
+    name: Safari real (safaridriver), partea ${{ matrix.parte }}
     if: inputs.ce == 'toate' || inputs.ce == 'safari' || inputs.ce == 'webkit-safari'
     runs-on: macos-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [0, 1, 2, 3]
+    env:
+      PARTE: ${{ matrix.parte }}
+      PARTI: 4
     steps:
       - uses: actions/checkout@v4
+      - run: python3 scripts/pagini-din-sitemap.py
       - run: sudo safaridriver --enable
       - run: sw_vers && /usr/bin/safaridriver --version || true
       - run: python3 -m pip install --break-system-packages selenium || python3 -m pip install selenium
@@ -59,17 +75,32 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: safari-real
-          path: iesire/safari
+          name: safari-real-${{ matrix.parte }}
+          path: iesire/safari-${{ matrix.parte }}
 
   ios-simulator:
     name: Safari iOS (simulator iPhone si iPad)
     if: inputs.ce == 'toate' || inputs.ce == 'ios'
     runs-on: macos-latest
     timeout-minutes: 40
+    permissions:
+      actions: read
+      contents: read
     steps:
       - uses: actions/checkout@v4
+      - name: Capturile de la rularea anterioara (pentru comparatie)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ID=$(gh api "repos/${{ github.repository }}/actions/artifacts?name=ios-simulator&per_page=1" --jq '.artifacts[0].id // empty' || true)
+          if [ -n "$ID" ]; then
+            gh api "repos/${{ github.repository }}/actions/artifacts/$ID/zip" > anterior.zip && mkdir -p iesire/ios-anterior && unzip -q -o anterior.zip -d iesire/ios-anterior || echo "nu am putut citi capturile anterioare"
+          else
+            echo "nu exista capturi anterioare"
+          fi
       - run: bash scripts/ios-simulator.sh
+      - run: python3 -m pip install --break-system-packages pillow || python3 -m pip install pillow
+      - run: python3 scripts/compara-ios.py iesire/ios iesire/ios-anterior
       - uses: actions/upload-artifact@v4
         if: always()
         with:

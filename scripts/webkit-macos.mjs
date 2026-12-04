@@ -5,15 +5,17 @@ import fs from 'node:fs'
 
 const BAZA = (process.env.BAZA || '').replace(/\/$/, '')
 const date = JSON.parse(fs.readFileSync('pagini.json', 'utf8'))
-const paginiOriginale = date.pagini
+const PARTE = Number(process.env.PARTE || 0)
+const PARTI = Number(process.env.PARTI || 1)
+const paginiOriginale = date.pagini.filter((_, n) => n % PARTI === PARTE)
 const SESIUNE = process.env.SESIUNE_CLIENT || ''
-const portal = (!BAZA && SESIUNE) ? date.portal || [] : []
+const portal = (!BAZA && SESIUNE && PARTE === 0) ? date.portal || [] : []
 const QS = process.env.BAZA_QS || ''
 const pagini = paginiOriginale.map(([id, u]) => [id, (BAZA ? u.replace('https://www.giancarlocristea.com', BAZA) : u) + (BAZA && QS ? (u.includes('?') ? '&' : '?') + QS : '')])
 const idPortal = new Set(portal.map((p) => p[0]))
 pagini.push(...portal)
 const LATIMI = [[390, 844], [768, 1024], [1440, 900], [1920, 1080], [2048, 1152], [2560, 1440]]
-const OUT = 'iesire/webkit'
+const OUT = `iesire/webkit-${PARTE}`
 fs.mkdirSync(OUT, { recursive: true })
 
 const browser = await webkit.launch()

@@ -12,10 +12,14 @@ BAZA = os.environ.get("BAZA", "").rstrip("/")
 QS = os.environ.get("BAZA_QS", "")
 SESIUNE = os.environ.get("SESIUNE_CLIENT", "")
 _date = json.load(open("pagini.json", encoding="utf-8"))
-PORTAL = [] if (BAZA or not SESIUNE) else [[i, u] for i, u in _date.get("portal", [])]
+PARTE = int(os.environ.get("PARTE", "0") or 0)
+PARTI = int(os.environ.get("PARTI", "1") or 1)
+# zona de clienti (cu sesiune) se testeaza doar in prima parte
+PORTAL = [] if (BAZA or not SESIUNE or PARTE != 0) else [[i, u] for i, u in _date.get("portal", [])]
 pagini = [[i, (u.replace("https://www.giancarlocristea.com", BAZA) if BAZA else u) + (("&" if "?" in u else "?") + QS if BAZA and QS else "")] for i, u in json.load(open("pagini.json", encoding="utf-8"))["pagini"]]
+pagini = [p for n, p in enumerate(pagini) if n % PARTI == PARTE]
 LATIMI = [1280, 1440, 1700, 1900, 2560]
-OUT = "iesire/safari"
+OUT = f"iesire/safari-{PARTE}"
 os.makedirs(OUT, exist_ok=True)
 
 MASOARA = """
