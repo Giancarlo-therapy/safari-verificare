@@ -54,6 +54,11 @@ for DISP in "iPhone|iPhone 17" "iPad|iPad mini (A17 Pro)"; do
   cu_limita 300 xcrun simctl bootstatus "$UDID" -b >/dev/null 2>&1 || log "bootstatus: cod $? (continui)"
   log "$NUME: pornit"
   sleep 10
+  # incalzire: prima captura dupa pornire e lenta; o facem pe gol, cu limita mare, ca sa nu pice prima pagina
+  cu_limita 60 xcrun simctl launch "$UDID" com.apple.mobilesafari >/dev/null 2>&1 || true
+  sleep 8
+  cu_limita 150 xcrun simctl io "$UDID" screenshot "$OUT/incalzire.png" >/dev/null 2>&1 || log "incalzire: cod $?"
+  mv -f "$OUT/incalzire.png" "$OUT/incalzire.tmp" 2>/dev/null
   ULTIMA=""
   while IFS='|' read -r ID URL; do
     FISIER="$OUT/${FAMILIE}-${ID}.png"
