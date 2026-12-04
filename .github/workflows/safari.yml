@@ -109,9 +109,15 @@ jobs:
           else
             echo "nu exista capturi anterioare"
           fi
-      - run: bash scripts/ios-simulator.sh
-      - run: python3 -m pip install --break-system-packages pillow || python3 -m pip install pillow
-      - run: python3 scripts/compara-ios.py iesire/ios iesire/ios-anterior
+      - name: Capturi iOS (simulator)
+        # Plafon propriu: un simulator lent nu are voie sa duca jobul la limita de 40 de minute
+        # (depasirea o anuleaza si opreste notarea versiunii testate). Ce s-a capturat pana atunci se pastreaza.
+        timeout-minutes: 25
+        run: bash scripts/ios-simulator.sh
+      - if: always()
+        run: python3 -m pip install --break-system-packages pillow || python3 -m pip install pillow
+      - if: always()
+        run: python3 scripts/compara-ios.py iesire/ios iesire/ios-anterior
       - uses: actions/upload-artifact@v4
         if: always()
         with:
