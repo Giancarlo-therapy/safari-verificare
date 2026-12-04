@@ -37,7 +37,7 @@ jobs:
 
   webkit-playwright:
     name: WebKit (Playwright) pe macOS, partea ${{ matrix.parte }}
-    if: inputs.ce == 'toate' || inputs.ce == 'webkit' || inputs.ce == 'webkit-safari'
+    if: inputs.ce == 'toate' || inputs.ce == 'webkit' || inputs.ce == 'webkit-safari' || inputs.ce == 'webkit-safari-ios'
     runs-on: macos-latest
     timeout-minutes: 40
     strategy:
@@ -64,7 +64,7 @@ jobs:
 
   safari-real:
     name: Safari real (safaridriver), partea ${{ matrix.parte }}
-    if: inputs.ce == 'toate' || inputs.ce == 'safari' || inputs.ce == 'webkit-safari'
+    if: inputs.ce == 'toate' || inputs.ce == 'safari' || inputs.ce == 'webkit-safari' || inputs.ce == 'webkit-safari-ios'
     runs-on: macos-latest
     timeout-minutes: 40
     strategy:
@@ -89,7 +89,9 @@ jobs:
 
   ios-simulator:
     name: Safari iOS (simulator iPhone si iPad)
-    if: inputs.ce == 'toate' || inputs.ce == 'ios'
+    if: inputs.ce == 'toate' || inputs.ce == 'ios' || inputs.ce == 'webkit-safari-ios'
+    # in rularea automata iOS e informativ (capturi + comparatie): daca pica, nu strica verdictul si nu da alerta
+    continue-on-error: ${{ inputs.ce == 'webkit-safari-ios' }}
     runs-on: macos-latest
     timeout-minutes: 40
     permissions:

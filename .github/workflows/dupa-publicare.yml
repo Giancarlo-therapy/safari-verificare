@@ -48,7 +48,7 @@ jobs:
     if: needs.detecteaza.outputs.noua == 'da'
     uses: ./.github/workflows/safari.yml
     with:
-      ce: ${{ inputs.proba_esec && 'proba-esec' || 'webkit-safari' }}
+      ce: ${{ inputs.proba_esec && 'proba-esec' || 'webkit-safari-ios' }}
     secrets: inherit
 
   noteaza:
